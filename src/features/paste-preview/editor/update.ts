@@ -1,5 +1,5 @@
 import { Command, type Component, Mount } from "@effect/ui";
-import { Effect, Redacted, Schema } from "effect";
+import { Effect, Match, Redacted, Schema } from "effect";
 import { normalizeLanguage } from "@/libs/language";
 import {
 	DefaultPasteExpiry,
@@ -92,42 +92,34 @@ export const updatePasteEditor = (
 				Command.map((value) => PasteEditorMessage.CompletedCopyText({ message: value })),
 			),
 		);
-	switch (message._tag) {
-		case "CompletedRestoreDraft":
-			return message.draft && !model.changed
+	return Match.valueTags(message, {
+		CompletedRestoreDraft: (message) =>
+			message.draft && !model.changed
 				? $.evolve({ draft: message.draft, previewContent: message.draft.content })
-				: model;
-		case "EditedContent":
-			return model.saving
+				: model,
+		EditedContent: (message) =>
+			model.saving
 				? model
 				: edit({
 						...model.draft,
 						content: message.value,
 						language: message.value.trim() ? model.draft.language : "auto",
-					}).run(RefreshPreview.make({ value: message.value }));
-		case "EditedTitle":
-			return model.saving ? model : edit({ ...model.draft, title: message.value });
-		case "SelectedExpiry":
-			return model.saving ? model : edit({ ...model.draft, expiresIn: message.value });
-		case "PickedLanguage":
-			return model.saving ? model : edit({ ...model.draft, language: message.value });
-		case "CompletedRefreshPreview":
-			return $.evolve({ previewContent: message.value });
-		case "ClickedSourcePane":
-			return $.evolve({ pane: "editor" });
-		case "ClickedPreviewPane":
-			return $.evolve({ pane: "preview" });
-		case "ToggledLines":
-			return model.wrap ? model : $.evolve({ lines: !model.lines });
-		case "ToggledWrap":
-			return $.evolve({ wrap: !model.wrap, lines: model.wrap && model.lines });
-		case "ScrolledEditor":
-			return $.evolve({ scrollTop: message.top });
-		case "RequestedOpenPasswordDialog":
-			return $.evolve({ passwordOpen: true });
-		case "RequestedClosePasswordDialog":
-			return $.evolve({ passwordOpen: false, passwordError: "" });
-		case "SubmittedPassword": {
+					}).run(RefreshPreview.make({ value: message.value })),
+		EditedTitle: (message) =>
+			model.saving ? model : edit({ ...model.draft, title: message.value }),
+		SelectedExpiry: (message) =>
+			model.saving ? model : edit({ ...model.draft, expiresIn: message.value }),
+		PickedLanguage: (message) =>
+			model.saving ? model : edit({ ...model.draft, language: message.value }),
+		CompletedRefreshPreview: (message) => $.evolve({ previewContent: message.value }),
+		ClickedSourcePane: () => $.evolve({ pane: "editor" }),
+		ClickedPreviewPane: () => $.evolve({ pane: "preview" }),
+		ToggledLines: () => (model.wrap ? model : $.evolve({ lines: !model.lines })),
+		ToggledWrap: () => $.evolve({ wrap: !model.wrap, lines: model.wrap && model.lines }),
+		ScrolledEditor: (message) => $.evolve({ scrollTop: message.top }),
+		RequestedOpenPasswordDialog: () => $.evolve({ passwordOpen: true }),
+		RequestedClosePasswordDialog: () => $.evolve({ passwordOpen: false, passwordError: "" }),
+		SubmittedPassword: (message) => {
 			const password = Redacted.value(message.password);
 			if (password !== Redacted.value(message.confirmation))
 				return $.evolve({ passwordError: "Passwords do not match." });
@@ -141,29 +133,25 @@ export const updatePasteEditor = (
 				passwordError: "",
 				saved: null,
 			});
-		}
-		case "ClickedSave": {
+		},
+		ClickedSave: () => {
 			if (model.saving || !model.draft.content.trim()) return model;
 			if (model.draft.content.length > MaxPasteContentLength)
 				return $.evolve({ error: "Paste is too long." });
 			return $.evolve({ saving: true, error: "", feedback: "" }).run(
 				SavePaste.make({ draft: model.draft, password: model.password }),
 			);
-		}
-		case "SucceededSavePaste":
-			return $.evolve({
+		},
+		SucceededSavePaste: (message) =>
+			$.evolve({
 				saved: message.saved,
 				password: Redacted.make(""),
 				saving: false,
 				feedback: "Paste saved",
-			}).run(writeDraft(null));
-		case "FailedSavePaste":
-			return $.evolve({ saving: false, error: message.message });
-		case "ClickedCopySource":
-			return copy(model.draft.content, "Source copied");
-		case "ClickedCopyLink":
-			return copy(message.url, "Link copied");
-		case "CompletedCopyText":
-			return $.evolve({ feedback: message.message });
-	}
+			}).run(writeDraft(null)),
+		FailedSavePaste: (message) => $.evolve({ saving: false, error: message.message }),
+		ClickedCopySource: () => copy(model.draft.content, "Source copied"),
+		ClickedCopyLink: (message) => copy(message.url, "Link copied"),
+		CompletedCopyText: (message) => $.evolve({ feedback: message.message }),
+	});
 };

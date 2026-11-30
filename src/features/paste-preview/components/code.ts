@@ -7,7 +7,7 @@ import type {
 	HighlightRenderNode,
 	HighlightToken,
 } from "@tanstack/highlight/core";
-import { Effect, Schema, Stream } from "effect";
+import { Effect, Match, Schema, Stream } from "effect";
 import { css } from "@styled/css";
 import { codeViewerStyles } from "@/features/paste-preview/styles/code";
 import { highlighter, isHighlightSupported, toHighlightLanguage } from "@/libs/highlight";
@@ -32,19 +32,20 @@ type HighlightedToken = {
 	fontStyle: number;
 };
 
-function shikiLanguage(language: PasteLanguage) {
-	switch (language) {
-		case "auto":
-			return "text";
-		case "c++":
-			return "cpp";
-		case "c#":
-			return "csharp";
-		case "env":
-			return "dotenv";
-		default:
-			return language;
-	}
+type ShikiLanguage =
+	| Exclude<PasteLanguage, "auto" | "c++" | "c#" | "env">
+	| "cpp"
+	| "csharp"
+	| "dotenv";
+
+function shikiLanguage(language: PasteLanguage): ShikiLanguage {
+	return Match.value(language).pipe(
+		Match.when("auto", () => "text"),
+		Match.when("c++", () => "cpp"),
+		Match.when("c#", () => "csharp"),
+		Match.when("env", () => "dotenv"),
+		Match.orElse((language) => language),
+	) as ShikiLanguage;
 }
 
 const Highlight = Mount.makeStream(

@@ -4,7 +4,7 @@ import { Html, Markdown } from "@effect/ui/html";
 import { parseCodeDiffNotation } from "@tanstack/highlight/markdown";
 import type { BlockNode, InlineNode, TableCellNode } from "@tanstack/markdown";
 import { parseMarkdown } from "@tanstack/markdown/parser";
-import { Effect, Schema, Stream } from "effect";
+import { Effect, Match, Schema, Stream } from "effect";
 import { markdown } from "@/features/paste-preview/styles/markdown";
 import { highlighter } from "@/libs/highlight";
 import { highlightedTokens } from "./code";
@@ -76,22 +76,22 @@ const CodeBlock = Html.component({
 
 function markdownView(h: Html.H<never>, content: string) {
 	let fence = 0;
-	const renderInline = (node: InlineNode): View.Content<never> => {
-		switch (node.type) {
-			case "text":
-			case "inlineHtml":
-				return h.text(node.value);
-			case "inlineCode":
-				return h.code.children(node.value);
-			case "strong":
-				return h.strong.children(node.children.map(renderInline));
-			case "emphasis":
-				return h.em.children(node.children.map(renderInline));
-			case "strike":
-				return h.del.children(node.children.map(renderInline));
-			case "break":
-				return h.br;
-			case "footnoteReference": {
+	const renderInline = (node: InlineNode): View.Content<never> =>
+		Match.value(node).pipe(
+			Match.when({ type: "text" }, (node) => h.text(node.value)),
+			Match.when({ type: "inlineHtml" }, (node) => h.text(node.value)),
+			Match.when({ type: "inlineCode" }, (node) => h.code.children(node.value)),
+			Match.when({ type: "strong" }, (node) =>
+				h.strong.children(node.children.map(renderInline)),
+			),
+			Match.when({ type: "emphasis" }, (node) =>
+				h.em.children(node.children.map(renderInline)),
+			),
+			Match.when({ type: "strike" }, (node) =>
+				h.del.children(node.children.map(renderInline)),
+			),
+			Match.when({ type: "break" }, () => h.br),
+			Match.when({ type: "footnoteReference" }, (node) => {
 				const ref = node.referenceIndex ?? 1;
 				return h.sup.children(
 					h.a
@@ -102,8 +102,8 @@ function markdownView(h: Html.H<never>, content: string) {
 						})
 						.children(String(node.number)),
 				);
-			}
-			case "link": {
+			}),
+			Match.when({ type: "link" }, (node) => {
 				const external = /^https?:\/\//i.test(node.href);
 				return h.a
 					.attrs({
@@ -113,31 +113,34 @@ function markdownView(h: Html.H<never>, content: string) {
 						target: external ? "_blank" : undefined,
 					})
 					.children(node.children.map(renderInline));
-			}
-			case "image":
-				return h.img.attrs({
+			}),
+			Match.when({ type: "image" }, (node) =>
+				h.img.attrs({
 					src: node.src || undefined,
 					alt: node.alt,
 					title: node.title,
-				});
-			case "inlineComponent":
-				return h.span.children(node.children.map(renderInline));
-		}
-	};
+				}),
+			),
+			Match.when({ type: "inlineComponent" }, (node) =>
+				h.span.children(node.children.map(renderInline)),
+			),
+			Match.exhaustive,
+		);
 
-	const renderBlock = (node: BlockNode): View.Content<never> => {
-		switch (node.type) {
-			case "heading":
-				return h.el(`h${node.depth}`, node.children.map(renderInline));
-			case "paragraph":
-				return h.p.children(node.children.map(renderInline));
-			case "html":
-				return h.p.children(node.value);
-			case "thematicBreak":
-				return h.hr;
-			case "blockquote":
-				return h.blockquote.children(node.children.map(renderBlock));
-			case "code": {
+	const renderBlock = (node: BlockNode): View.Content<never> =>
+		Match.value(node).pipe(
+			Match.when({ type: "heading" }, (node) =>
+				h.el(`h${node.depth}`, node.children.map(renderInline)),
+			),
+			Match.when({ type: "paragraph" }, (node) =>
+				h.p.children(node.children.map(renderInline)),
+			),
+			Match.when({ type: "html" }, (node) => h.p.children(node.value)),
+			Match.when({ type: "thematicBreak" }, () => h.hr),
+			Match.when({ type: "blockquote" }, (node) =>
+				h.blockquote.children(node.children.map(renderBlock)),
+			),
+			Match.when({ type: "code" }, (node) => {
 				const language = node.lang ?? "plaintext";
 				const block = CodeBlock(h, {
 					key: String(++fence),
@@ -153,8 +156,8 @@ function markdownView(h: Html.H<never>, content: string) {
 							.attr("data-lang", language)
 							.children(h.figcaption.children(node.title), block)
 					: block;
-			}
-			case "list": {
+			}),
+			Match.when({ type: "list" }, (node) => {
 				const items = node.items.map((item) =>
 					h.li.children(
 						item.checked === undefined
@@ -182,8 +185,8 @@ function markdownView(h: Html.H<never>, content: string) {
 							)
 							.children(items)
 					: h.ul.children(items);
-			}
-			case "table": {
+			}),
+			Match.when({ type: "table" }, (node) => {
 				const row = (cells: TableCellNode[], header: boolean) =>
 					h.tr.children(
 						cells.map((cell, index) =>
@@ -196,9 +199,9 @@ function markdownView(h: Html.H<never>, content: string) {
 					h.thead.children(row(node.header, true)),
 					h.tbody.children(node.rows.map((cells) => row(cells, false))),
 				);
-			}
-			case "footnotes":
-				return h.section
+			}),
+			Match.when({ type: "footnotes" }, (node) =>
+				h.section
 					.class("footnotes")
 					.attr("data-footnotes", "")
 					.children(
@@ -218,20 +221,23 @@ function markdownView(h: Html.H<never>, content: string) {
 								),
 							),
 						),
-					);
-			case "callout":
-				return h.div
+					),
+			),
+			Match.when({ type: "callout" }, (node) =>
+				h.div
 					.class("markdown-alert", `markdown-alert-${node.kind.toLowerCase()}`)
 					.children(
 						h.p.class("markdown-alert-title").children(node.title),
 						h.div
 							.class("markdown-alert-content")
 							.children(node.children.map(renderBlock)),
-					);
-			case "component":
-				return h.div.children(node.children.map(renderBlock));
-		}
-	};
+					),
+			),
+			Match.when({ type: "component" }, (node) =>
+				h.div.children(node.children.map(renderBlock)),
+			),
+			Match.exhaustive,
+		);
 
 	const document = parseMarkdown(content, {
 		allowHtml: false,
