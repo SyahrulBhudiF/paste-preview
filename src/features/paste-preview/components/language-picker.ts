@@ -1,7 +1,7 @@
 import { UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { makeCombobox } from "@effect/ui-kit";
-import { Schema } from "effect";
+import { Option, Schema } from "effect";
 import { css } from "@styled/css";
 import { PasteLanguages } from "@/libs/language";
 import { PasteLanguageSchema } from "@/libs/schemas/paste";
@@ -49,9 +49,11 @@ export const LanguagePicker = Html.component({
 			},
 			onEmit: {
 				Picked: ({ value }) =>
-					typeof value === "string"
-						? LanguagePickerMessage.PickedComboboxLanguage({ value })
-						: undefined,
+					Option.match(Schema.decodeUnknownOption(PasteLanguageSchema)(value), {
+						onNone: () => undefined,
+						onSome: (language) =>
+							LanguagePickerMessage.PickedComboboxLanguage({ value: language }),
+					}),
 				RequestedInputValue: ({ inputValue }) =>
 					LanguagePickerMessage.EditedComboboxInput({ text: inputValue }),
 				RequestedOpen: () => LanguagePickerMessage.RequestedOpenCombobox(),

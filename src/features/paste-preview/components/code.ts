@@ -26,6 +26,12 @@ const HighlightedCode = Schema.Struct({
 });
 const Message = UiSchema.TaggedEnum({ Highlighted: HighlightedCode.fields });
 
+type HighlightedToken = {
+	text: string;
+	color?: string;
+	fontStyle: number;
+};
+
 function shikiLanguage(language: PasteLanguage) {
 	switch (language) {
 		case "auto":
@@ -55,11 +61,14 @@ const Highlight = Mount.makeStream(
 							theme: "github-light",
 						});
 						const lines = tokens.map((line) =>
-							line.map((token) => ({
-								text: token.content,
-								...(token.color === undefined ? {} : { color: token.color }),
-								fontStyle: Math.max(0, token.fontStyle ?? 0),
-							})),
+							line.map((token) => {
+								const highlighted: HighlightedToken = {
+									text: token.content,
+									fontStyle: Math.max(0, token.fontStyle ?? 0),
+								};
+								if (token.color !== undefined) highlighted.color = token.color;
+								return highlighted;
+							}),
 						);
 						return Message.Highlighted({ content, language, lines });
 					}).pipe(Effect.orElseSucceed(() => Component.noop)),
