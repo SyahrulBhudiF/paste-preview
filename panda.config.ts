@@ -3,17 +3,14 @@ import { defineConfig } from "@pandacss/dev";
 export default defineConfig({
 	presets: ["@pandacss/preset-base", "@pandacss/preset-panda"],
 	preflight: true,
-	include: ["./src/**/*.{ts,tsx}"],
+	include: ["./src/**/*.ts"],
 	exclude: [],
 	outdir: "styled-system",
 	outExtension: "js",
-	jsxFramework: "react",
-	jsxStyleProps: "minimal",
 	importMap: {
 		css: ["@styled/css"],
 		recipe: ["@styled/recipes"],
 		pattern: ["@styled/patterns"],
-		jsx: ["@styled/jsx"],
 		tokens: ["@styled/tokens"],
 	},
 	theme: {

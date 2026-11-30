@@ -3,7 +3,6 @@
 	"useTabs": true,
 	"tabWidth": 4,
 	"ignorePatterns": [
-		"src/routeTree.gen.ts",
 		"node_modules/**",
 		"dist/**",
 		".alchemy/**",

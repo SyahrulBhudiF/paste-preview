@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-const PasteLanguageSchema = Schema.Union([
+export const PasteLanguageSchema = Schema.Union([
 	Schema.Literal("auto"),
 	Schema.Literal("markdown"),
 	Schema.Literal("typescript"),
@@ -53,7 +53,7 @@ const PasteLanguageSchema = Schema.Union([
 
 export type PasteLanguage = Schema.Schema.Type<typeof PasteLanguageSchema>;
 
-const PasteExpirySchema = Schema.Union([
+export const PasteExpirySchema = Schema.Union([
 	Schema.Literal("1h"),
 	Schema.Literal("1d"),
 	Schema.Literal("7d"),
@@ -118,7 +118,7 @@ export type PasteFormValues = Schema.Schema.Type<typeof PasteFormSchema>;
 
 export const PasteFormStandardSchema = Schema.toStandardSchemaV1(PasteFormSchema);
 
-const CreatePasteInputSchema = Schema.Struct({
+export const CreatePasteInputSchema = Schema.Struct({
 	content: PasteContentSchema,
 	language: PasteLanguageSchema,
 	detectedLanguage: Schema.optional(PasteLanguageSchema),
@@ -129,15 +129,19 @@ const CreatePasteInputSchema = Schema.Struct({
 
 export type CreatePasteInput = Schema.Schema.Type<typeof CreatePasteInputSchema>;
 
-const GetPasteInputSchema = Schema.Struct({
+export const GetPasteInputSchema = Schema.Struct({
 	id: Schema.String.check(Schema.isMinLength(4), Schema.isMaxLength(64)),
 });
 
 export type GetPasteInput = Schema.Schema.Type<typeof GetPasteInputSchema>;
 
+export const UnlockPastePayloadSchema = Schema.Struct({
+	password: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(128)),
+});
+
 const UnlockPasteInputSchema = Schema.Struct({
 	id: GetPasteInputSchema.fields.id,
-	password: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(128)),
+	password: UnlockPastePayloadSchema.fields.password,
 });
 
 export type UnlockPasteInput = Schema.Schema.Type<typeof UnlockPasteInputSchema>;

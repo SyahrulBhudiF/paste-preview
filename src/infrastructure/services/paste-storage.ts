@@ -42,7 +42,7 @@ const create: PasteStorageServiceContract["create"] = (input, origin) =>
 			const paste = createPasteRecord(input, {
 				id: nanoid(10),
 				now,
-				passwordVerifier,
+				...(passwordVerifier && { passwordVerifier }),
 			});
 
 			if (env.PASTES) {

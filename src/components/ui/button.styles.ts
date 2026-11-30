@@ -1,10 +1,6 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import { Link } from "@tanstack/react-router";
 import { cva } from "@styled/css";
-import { styled } from "@styled/jsx";
-import type { RecipeVariantProps } from "@styled/types";
 
-const buttonRecipe = cva({
+export const buttonRecipe = cva({
 	base: {
 		display: "inline-flex",
 		alignItems: "center",
@@ -51,11 +47,3 @@ const buttonRecipe = cva({
 	},
 	defaultVariants: { variant: "default", size: "default" },
 });
-
-type ButtonVariantProps = RecipeVariantProps<typeof buttonRecipe>;
-
-export type ButtonVariant = NonNullable<ButtonVariantProps["variant"]>;
-export type ButtonSize = NonNullable<ButtonVariantProps["size"]>;
-
-export const Button = styled(ButtonPrimitive, buttonRecipe);
-export const ButtonLink = styled(Link, buttonRecipe);

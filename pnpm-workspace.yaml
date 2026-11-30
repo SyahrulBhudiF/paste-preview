@@ -2,6 +2,11 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
     - "@isaacs/nonrecursive-glob-match"
     - minimatch
+    # The pinned Effect UI snapshot requires Effect 4.1.6.
+    - "effect@4.1.6"
+    - "@effect/platform-node@4.1.6"
+    - "@effect/platform-node-shared@4.1.6"
+    - "@effect/vitest@4.1.6"
 trustPolicy: no-downgrade
 trustLockfile: true
 

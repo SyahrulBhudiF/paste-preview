@@ -1,6 +1,6 @@
 # Paste Preview
 
-Share code, Markdown, and HTML through public links. Each paste can have a title, an expiry, and an optional password. Built with TanStack Start and deployed on Cloudflare Workers.
+Share code, Markdown, and HTML through public links. Each paste can have a title, an expiry, and an optional password. Built with Effect UI and deployed on Cloudflare Workers.
 
 ![Paste Preview editor with a share link](docs/editor.png)
 
@@ -17,10 +17,17 @@ Share code, Markdown, and HTML through public links. Each paste can have a title
 
 ## Stack
 
-- TanStack Start and React 19
-- Effect-TS
+- Effect UI and Effect UI Kit (pinned public-preview snapshots)
+- Effect v4 and HttpApi
 - Panda CSS
 - Cloudflare Workers and KV
+
+## Architecture
+
+- `src/worker.ts` renders each page on the server and serves `/api/pastes` through the shared Effect HttpApi contract. `src/client.ts` hydrates the same `App` in the browser.
+- Pages keep their schema, pure update, and view in separate files. Smaller controls live in `src/features/paste-preview/components/`; Panda styles stay in dedicated style modules.
+- Pastes live in Cloudflare KV. Password-protected pastes store a salted PBKDF2 verifier; public responses and hydration state never contain it. Password protection gates access and does not encrypt the stored content.
+- Shared paste pages start locked, unlock through the API, and reveal only the public paste shape after a correct password.
 
 ## Development
 
@@ -36,8 +43,15 @@ vp run check          # format and lint
 vp run test:run       # tests
 vp exec tsc --noEmit  # typecheck
 vp build              # production build
-vp run doctor --verbose
 ```
+
+## Agent docs
+
+- [AGENTS.md](AGENTS.md) — repository rules and commands for coding agents.
+- [.agents/CONTEXT.md](.agents/CONTEXT.md) — architecture and domain decisions.
+- [Building Effect UI](.agents/skills/building-effect-ui/SKILL.md) — components, updates, Commands, and hydration.
+- [Building Effect HTTP](.agents/skills/building-effect-http/SKILL.md) — HttpApi contracts, Worker adapters, and KV services.
+- [Verifying Paste Preview](.agents/skills/verifying-paste-preview/SKILL.md) — unit, browser, and Worker checks.
 
 ## Deploy
 

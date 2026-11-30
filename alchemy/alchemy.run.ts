@@ -24,6 +24,11 @@ export default Alchemy.Stack(
 
 		const worker = yield* Cloudflare.Website.Vite("paste-preview", {
 			name: "paste-preview",
+			main: "./src/worker.ts",
+			assets: {
+				htmlHandling: "none",
+				runWorkerFirst: ["/", "/index.html", "/p/*", "/api/*"],
+			},
 			env: {
 				PASTES,
 				RATE_LIMIT,

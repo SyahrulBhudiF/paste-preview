@@ -7,9 +7,6 @@
 .wrangler
 .dev.vars
 
-# tanstack
-.tanstack
-
 # alchemy state
 .alchemy
 
@@ -22,7 +19,6 @@
 .DS_Store
 /arch
 .claude
-.agents/skills/react-doctor/
 
 # Panda
 styled-system

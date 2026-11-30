@@ -1,6 +1,6 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
-	"plugins": ["typescript", "react", "jsx-a11y", "vitest"],
+	"plugins": ["typescript", "vitest"],
 	"env": {
 		"browser": true,
 		"es2022": true,
@@ -13,7 +13,7 @@
 		".agents/**",
 		".wrangler/**",
 		"tools/oxlint/anti-slop/**",
-		"src/routeTree.gen.ts"
+		"styled-system/**"
 	],
 	"rules": {
 		"no-console": "warn"
