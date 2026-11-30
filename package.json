@@ -23,14 +23,14 @@
 		"prepare": "husky"
 	},
 	"dependencies": {
-		"@alchemy.run/cloudflare": "2.0.0-beta.84",
+		"@alchemy.run/cloudflare": "2.0.0-beta.87",
 		"@cloudflare/vite-plugin": "1.64.0",
 		"@effect/platform-node": "4.1.6",
 		"@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@12243a2",
 		"@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@12243a2",
 		"@tanstack/highlight": "^1.1.0",
 		"@tanstack/markdown": "^1.0.0",
-		"alchemy": "2.0.0-beta.84",
+		"alchemy": "2.0.0-beta.87",
 		"dompurify": "latest",
 		"effect": "4.1.6",
 		"github-markdown-css": "^5.9.0",
