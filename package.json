@@ -15,6 +15,7 @@
 		"format": "vp exec oxfmt -c .oxfmtrc.json . --write",
 		"format:check": "vp exec oxfmt -c .oxfmtrc.json . --check",
 		"check": "vp run format:check && vp run lint",
+		"typecheck": "vp exec tsc --noEmit --pretty false -p tsconfig.json",
 		"codegen": "panda codegen",
 		"postinstall": "panda codegen",
 		"test": "vitest --config vitest.config.ts",
@@ -36,7 +37,7 @@
 		"github-markdown-css": "^5.9.0",
 		"nanoid": "latest",
 		"shiki": "^4.5.0",
-		"typescript": "latest",
+		"typescript": "7.0.2",
 		"vite": "npm:@voidzero-dev/vite-plus-core@1.3.0",
 		"wrangler": "latest"
 	},

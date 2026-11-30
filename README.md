@@ -41,7 +41,7 @@ vp dev       # start the dev server
 ```sh
 vp run check          # format and lint
 vp run test:run       # tests
-vp exec tsc --noEmit  # typecheck
+vp run typecheck      # native TypeScript 7 typecheck
 vp build              # production build
 ```
 

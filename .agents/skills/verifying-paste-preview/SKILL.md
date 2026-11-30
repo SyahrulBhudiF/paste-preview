@@ -5,7 +5,7 @@ description: Verifies the Effect UI, HttpApi, and Cloudflare build of Paste Prev
 
 # Verifying Paste Preview
 
-From the repository root, run `vp run check`, `vp run test:run`, `vp exec tsc --noEmit --pretty false -p tsconfig.json`, and `vp build`. Report when lint fell back to built-in rules instead of treating it as a full anti-slop pass. Run `vp run codegen` first if Panda configuration changed.
+From the repository root, run `vp run check`, `vp run test:run`, `vp run typecheck`, and `vp build`. Report when lint fell back to built-in rules instead of treating it as a full anti-slop pass. Run `vp run codegen` first if Panda configuration changed.
 
 ## Pick the test boundary
 
