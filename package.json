@@ -43,7 +43,7 @@
 	},
 	"devDependencies": {
 		"@effect/vitest": "4.1.6",
-		"@oxlint/plugins": "1.89.0",
+		"@oxlint/plugins": "1.95.0",
 		"@pandacss/dev": "^2.5.0",
 		"@pandacss/preset-base": "2.5.0",
 		"@pandacss/preset-panda": "2.5.0",
