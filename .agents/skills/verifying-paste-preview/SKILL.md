@@ -5,11 +5,11 @@ description: Verifies the Effect UI, HttpApi, and Cloudflare build of Paste Prev
 
 # Verifying Paste Preview
 
-From the repository root, run `vp run check`, `vp run test:run`, `vp run typecheck`, and `vp build`. Run `vp run codegen` first if Panda configuration changed.
+From the repository root, run `vp run check`, `vp run test:run`, `vp run typecheck`, and `vp build`. `vp run typecheck` regenerates Worker types from `cloudflare.config.ts` via `cf workers types`. Run `vp run codegen` first if Panda configuration changed.
 
 ## Pick the test boundary
 
-- Use `Story` for pure Message transitions and Command arguments, `HtmlScene` for a focused view, and `HtmlPlay` with an in-memory Layer for an interaction that must execute its Commands. Use `TestClock` for debounces, not real timers. Start with `node_modules/@effect/ui/ai-docs/src/10_ui/50_testing.ts`.
+- Use `Story` for pure Message transitions and Command arguments, `HtmlScene` for a focused view, and `HtmlPlay` with an in-memory Layer for an interaction that must execute its Commands. Use `TestClock` for debounces, not real timers. Start with `node_modules/effect/ai-docs/src/90_ui/10_testing/60_play.ts`.
 - Test request parsing and response schemas through the real HttpApi web handler. For protected pastes, assert the locked GET omits content and verifier, wrong passwords do not reveal content, and correct passwords expose only the public shape. Exercise changed rate-limit or expiry outcomes.
 - `HtmlPlay` does not run DOM Mounts or prove focus, real storage, iframe isolation, or hydration. Run `vp dev` in a supervised service and use the browser for those. Inspect affected rendered states and report evidence.
 

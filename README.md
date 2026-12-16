@@ -17,8 +17,8 @@ Share code, Markdown, and HTML through public links. Each paste can have a title
 
 ## Stack
 
-- Effect UI and Effect UI Kit (pinned public-preview snapshots)
-- Effect v4 and HttpApi
+- Effect 4.2 with built-in Effect UI and UI Kit
+- Effect HttpApi
 - Panda CSS
 - Cloudflare Workers and KV
 
@@ -26,6 +26,7 @@ Share code, Markdown, and HTML through public links. Each paste can have a title
 
 - `src/worker.ts` renders each page on the server and serves `/api/pastes` through the shared Effect HttpApi contract. `src/client.ts` hydrates the same `App` in the browser.
 - Pages keep their schema, pure update, and view in separate files. Smaller controls live in `src/features/paste-preview/components/`; Panda styles stay in dedicated style modules.
+- `cloudflare.config.ts` defines the Worker, bindings, and asset routing; `.cloudflare/types/index.d.ts` holds the generated Worker types.
 - Pastes live in Cloudflare KV. Password-protected pastes store a salted PBKDF2 verifier; public responses and hydration state never contain it. Password protection gates access and does not encrypt the stored content.
 - Shared paste pages start locked, unlock through the API, and reveal only the public paste shape after a correct password.
 

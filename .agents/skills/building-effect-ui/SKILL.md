@@ -5,7 +5,7 @@ description: Builds or refactors Paste Preview pages, controls, and state with E
 
 # Building Effect UI features
 
-Read `node_modules/@effect/ui/AGENTS.md` and the relevant example in its `ai-docs/` before using a new API. This app pins a public-preview snapshot; prefer its installed source and declarations to examples from a different version. Keep `strict` and `exactOptionalPropertyTypes` enabled.
+Read `node_modules/effect/AGENTS.md` and the relevant UI example under `node_modules/effect/ai-docs/src/90_ui/` before using a new API. Prefer the installed Effect source and declarations to examples from a different version. Keep `strict` and `exactOptionalPropertyTypes` enabled.
 
 - Use `paste-editor.ts` and `editor/{schema,update,view}.ts` as the page pattern: the entry composes the component and Layers; the schema defines its Model and Messages; the update derives state and issues Commands; the view composes focused controls from `components/`. Keep small controls together if their own state and markup are short.
 - Use typed Messages for facts and child events for requests or outcomes. Use `Html.H<M>` with plain view functions for controls that need no Model; add an `Html.component` when a child owns its own state.

@@ -4,17 +4,18 @@ Paste Preview uses Effect UI and Effect v4 HttpApi on Cloudflare Workers. Read [
 
 ## Workflows
 
-- [Building Effect UI](.agents/skills/building-effect-ui/SKILL.md): components, pure updates, Commands, styling, and hydration. Read the pinned package's `node_modules/@effect/ui/AGENTS.md` before using an unfamiliar Effect UI API.
+- [Building Effect UI](.agents/skills/building-effect-ui/SKILL.md): components, pure updates, Commands, styling, and hydration. Read `node_modules/effect/AGENTS.md` and the UI examples under `node_modules/effect/ai-docs/src/90_ui/` before using an unfamiliar Effect UI API.
 - [Building Effect HTTP](.agents/skills/building-effect-http/SKILL.md): shared HttpApi contracts, Worker adapters, and KV-backed services.
 - [Verifying Paste Preview](.agents/skills/verifying-paste-preview/SKILL.md): Effect UI tests, HTTP transport tests, and browser and Worker verification.
 
 ## Commands
 
 - `vp install` — install with pnpm via Vite+ (not `pnpm install` or Bun).
-- `vp dev` — local Worker dev server; `vp build` / `vp preview` — production build and local preview.
+- `vp dev` — local Worker dev server; `vp build` / `vp preview` — production build and local preview. Worker configuration and bindings live in `cloudflare.config.ts`.
 - `vp run check` — format and lint; `vp run lint:fix` — auto-fix lint.
 - `vp run test:run` — Vitest; add a path to run one test file. Tests mirror `src/` under `tests/`.
-- `vp run typecheck` — native TypeScript 7 typecheck. The installed `tsc` is the Go compiler; stable TypeScript 7 does not ship a separate `tsgo` binary.
+- `vp run typecheck` — generate `.cloudflare/types/index.d.ts` with `cf workers types`, then run native TypeScript 7 typecheck. The installed `tsc` is the Go compiler; stable TypeScript 7 does not ship a separate `tsgo` binary.
+- `vp run cf-typegen` — regenerate the gitignored Worker types after editing `cloudflare.config.ts`.
 - `vp run codegen` — regenerate the gitignored Panda runtime after editing `panda.config.ts`.
 - Husky pre-commit runs the check, native typecheck, and application tests.
 
