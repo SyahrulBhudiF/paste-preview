@@ -39,7 +39,7 @@ describe("paste unlock policy", () => {
 			unlockStoredPaste({
 				paste,
 				input: makeInput(validPhrase),
-				rateLimit: Effect.succeed(true),
+				checkRateLimit: () => Effect.succeed(true),
 			}),
 		);
 
@@ -53,19 +53,20 @@ describe("paste unlock policy", () => {
 			unlockStoredPaste({
 				paste,
 				input: makeInput(wrongPhrase),
-				rateLimit: Effect.succeed(true),
+				checkRateLimit: () => Effect.succeed(true),
 			}),
 		);
 		const openPasteResult = await Effect.runPromise(
 			unlockStoredPaste({
 				paste: makeOpenPaste(paste),
 				input: makeInput(validPhrase),
-				rateLimit: Effect.fail(
-					new PasteStorageError({
-						message: "Unexpected limit check.",
-						operation: "unlock",
-					}),
-				),
+				checkRateLimit: () =>
+					Effect.fail(
+						new PasteStorageError({
+							message: "Unexpected limit check.",
+							operation: "unlock",
+						}),
+					),
 			}),
 		);
 
@@ -79,7 +80,7 @@ describe("paste unlock policy", () => {
 			unlockStoredPaste({
 				paste,
 				input: makeInput(wrongPhrase),
-				rateLimit: Effect.succeed(false),
+				checkRateLimit: () => Effect.succeed(false),
 			}),
 		);
 
@@ -92,7 +93,7 @@ describe("paste unlock policy", () => {
 			unlockStoredPaste({
 				paste,
 				input: makeInput(validPhrase),
-				rateLimit: Effect.succeed(false),
+				checkRateLimit: () => Effect.succeed(false),
 			}),
 		);
 
@@ -107,9 +108,13 @@ describe("paste unlock policy", () => {
 		const result = unlockStoredPaste({
 			paste,
 			input: makeInput(wrongPhrase),
-			rateLimit: Effect.fail(
-				new PasteStorageError({ message: "Could not check limit.", operation: "unlock" }),
-			),
+			checkRateLimit: () =>
+				Effect.fail(
+					new PasteStorageError({
+						message: "Could not check limit.",
+						operation: "unlock",
+					}),
+				),
 		});
 
 		await expect(Effect.runPromise(result)).rejects.toMatchObject({

@@ -155,7 +155,7 @@ export class PasteStorageService extends Context.Service<
 					return yield* unlockStoredPaste({
 						paste,
 						input,
-						rateLimit: rateLimit.checkUnlock(input.id),
+						checkRateLimit: () => rateLimit.checkUnlock(input.id),
 					});
 				});
 

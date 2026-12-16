@@ -8,13 +8,13 @@ import type { UnlockPasteInput } from "@/libs/schemas/paste";
 interface UnlockStoredPasteInput {
 	paste: StoredPaste | null;
 	input: UnlockPasteInput;
-	rateLimit: Effect.Effect<boolean, PasteStorageError>;
+	checkRateLimit: () => Effect.Effect<boolean, PasteStorageError>;
 }
 
 export const unlockStoredPaste: (
 	input: UnlockStoredPasteInput,
 ) => Effect.Effect<PasteUnlockResult, PasteStorageError> = Effect.fn("unlockStoredPaste")(
-	function* ({ paste, input, rateLimit }) {
+	function* ({ paste, input, checkRateLimit }) {
 		const verifier = paste?.passwordVerifier;
 		if (!paste || !verifier) return { status: "invalid" };
 
@@ -28,7 +28,7 @@ export const unlockStoredPaste: (
 		});
 		if (passwordMatches) return { status: "unlocked", paste: toPublicPaste(paste) };
 
-		if (!(yield* rateLimit)) return { status: "rate-limited" };
+		if (!(yield* checkRateLimit())) return { status: "rate-limited" };
 		return { status: "invalid" };
 	},
 );
