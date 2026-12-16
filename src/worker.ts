@@ -74,7 +74,7 @@ export default {
 				},
 			});
 		} catch (error) {
-			console.error("Could not render the paste page.", error);
+			Effect.runSync(Effect.logError("Could not render the paste page.", error));
 			return new Response(request.method === "HEAD" ? null : "Could not load this page.", {
 				status: 500,
 			});

@@ -2,7 +2,7 @@ import { HtmlLocator, HtmlPlay } from "@effect/ui/html/testing";
 import { TestHost } from "@effect/ui/testing";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { it } from "vitest";
+import { expect, it } from "vitest";
 import { PasteClient, PasteClientError } from "@/features/paste-preview/paste-client";
 import { PasteEditor } from "@/features/paste-preview/paste-editor";
 
@@ -48,6 +48,10 @@ it("preserves a failed draft, then shares it on a successful retry", () => {
 		yield* play.type(editor, "A different draft");
 		yield* play.expect(link).toBeAbsent();
 		yield* TestClock.adjust("500 millis");
+		expect(play.root.model()).toMatchObject({
+			draft: { content: "A different draft" },
+			saved: { url },
+		});
 	}).pipe(
 		Effect.scoped,
 		Effect.provide([TestClock.layer(), TestHost.layer(), client]),
