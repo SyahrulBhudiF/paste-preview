@@ -1,74 +1,73 @@
 import { Schema } from "effect";
 
-export const PasteLanguageSchema = Schema.Union([
-	Schema.Literal("auto"),
-	Schema.Literal("markdown"),
-	Schema.Literal("typescript"),
-	Schema.Literal("javascript"),
-	Schema.Literal("jsx"),
-	Schema.Literal("tsx"),
-	Schema.Literal("json"),
-	Schema.Literal("html"),
-	Schema.Literal("yaml"),
-	Schema.Literal("env"),
-	Schema.Literal("xml"),
-	Schema.Literal("java"),
-	Schema.Literal("nix"),
-	Schema.Literal("haskell"),
-	Schema.Literal("zig"),
-	Schema.Literal("c"),
-	Schema.Literal("c++"),
-	Schema.Literal("c#"),
-	Schema.Literal("python"),
-	Schema.Literal("sql"),
-	Schema.Literal("dockerfile"),
-	Schema.Literal("toml"),
-	Schema.Literal("ini"),
-	Schema.Literal("diff"),
-	Schema.Literal("log"),
-	Schema.Literal("scss"),
-	Schema.Literal("less"),
-	Schema.Literal("graphql"),
-	Schema.Literal("nginx"),
-	Schema.Literal("http"),
-	Schema.Literal("ruby"),
-	Schema.Literal("kotlin"),
-	Schema.Literal("swift"),
-	Schema.Literal("scala"),
-	Schema.Literal("lua"),
-	Schema.Literal("perl"),
-	Schema.Literal("terraform"),
-	Schema.Literal("makefile"),
-	Schema.Literal("powershell"),
-	Schema.Literal("vue"),
-	Schema.Literal("astro"),
-	Schema.Literal("svelte"),
-	Schema.Literal("css"),
-	Schema.Literal("bash"),
-	Schema.Literal("go"),
-	Schema.Literal("rust"),
-	Schema.Literal("php"),
-	Schema.Literal("text"),
-]);
+export const PasteLanguageValues = [
+	"auto",
+	"text",
+	"markdown",
+	"log",
+	"diff",
+	"env",
+	"ini",
+	"toml",
+	"yaml",
+	"json",
+	"xml",
+	"html",
+	"css",
+	"scss",
+	"less",
+	"javascript",
+	"typescript",
+	"jsx",
+	"tsx",
+	"vue",
+	"astro",
+	"svelte",
+	"graphql",
+	"http",
+	"bash",
+	"powershell",
+	"dockerfile",
+	"nginx",
+	"terraform",
+	"makefile",
+	"sql",
+	"go",
+	"rust",
+	"python",
+	"php",
+	"ruby",
+	"java",
+	"kotlin",
+	"swift",
+	"scala",
+	"lua",
+	"perl",
+	"nix",
+	"haskell",
+	"zig",
+	"c",
+	"c++",
+	"c#",
+] as const;
 
-export type PasteLanguage = Schema.Schema.Type<typeof PasteLanguageSchema>;
+export const PasteLanguageSchema = Schema.Literals(PasteLanguageValues);
+export type PasteLanguage = (typeof PasteLanguageValues)[number];
 
-export const PasteExpirySchema = Schema.Union([
-	Schema.Literal("1h"),
-	Schema.Literal("1d"),
-	Schema.Literal("7d"),
-	Schema.Literal("30d"),
-]);
-
-export type PasteExpiry = Schema.Schema.Type<typeof PasteExpirySchema>;
+export const PasteExpiryValues = ["1h", "1d", "7d", "30d"] as const;
+export const PasteExpirySchema = Schema.Literals(PasteExpiryValues);
+export type PasteExpiry = (typeof PasteExpiryValues)[number];
 export const DefaultPasteExpiry: PasteExpiry = "7d";
 
-export const PasteExpiryOptions: Array<{ value: PasteExpiry; label: string }> = [
-	{ value: "1h", label: "1 hour" },
-	{ value: "1d", label: "1 day" },
-	{ value: "7d", label: "7 days" },
-	{ value: "30d", label: "30 days" },
-];
+const PasteExpiryLabels: Record<PasteExpiry, string> = {
+	"1h": "1 hour",
+	"1d": "1 day",
+	"7d": "7 days",
+	"30d": "30 days",
+};
+
+export const PasteExpiryOptions: Array<{ value: PasteExpiry; label: string }> =
+	PasteExpiryValues.map((value) => ({ value, label: PasteExpiryLabels[value] }));
 
 const PasteDraftSchema = Schema.Struct({
 	content: Schema.optional(Schema.String),

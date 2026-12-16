@@ -17,7 +17,6 @@ export const PasteStorageOperationSchema = Schema.Literals([
 	"ip-rate-limit",
 	"unlock-rate-limit",
 ]);
-export type PasteStorageOperation = typeof PasteStorageOperationSchema.Type;
 
 export class PasteStorageError extends Schema.TaggedError<PasteStorageError>()(
 	"PasteStorageError",

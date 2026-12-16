@@ -20,11 +20,9 @@ import { ts } from "@tanstack/highlight/languages/ts";
 import { tsx } from "@tanstack/highlight/languages/tsx";
 import { vue } from "@tanstack/highlight/languages/vue";
 import { yaml } from "@tanstack/highlight/languages/yaml";
-import { createTanStackMarkdownHighlighter } from "@tanstack/highlight/markdown";
 import { createThemeCss } from "@tanstack/highlight/theme";
 import { githubDarkTheme } from "@tanstack/highlight/themes/github-dark";
 import { githubLightTheme } from "@tanstack/highlight/themes/github-light";
-import type { CodeHighlighter } from "@tanstack/markdown";
 
 export const highlighter = createHighlighter({
 	fallbackLanguage: "plaintext",
@@ -52,9 +50,6 @@ export const highlighter = createHighlighter({
 		python,
 	],
 });
-
-export const highlightMarkdownCode: CodeHighlighter =
-	createTanStackMarkdownHighlighter(highlighter);
 
 // App languages covered by TanStack Highlight. Anything else falls back to Shiki.
 const HighlightLanguageMap = new Map<string, string>([

@@ -1,13 +1,9 @@
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer, HttpServerRequest } from "effect/http";
 import { HttpApiBuilder, HttpApiMiddleware } from "effect/http-api";
-import { PasteStorageError } from "@/infrastructure/errors/paste";
 import { toPasteReadResult } from "@/infrastructure/paste/views";
 import { PasteRateLimit, PasteStorageService } from "@/infrastructure/services";
 import { PasteApi, PasteIpRateLimit, PasteIpRateLimitError } from "./paste-api";
-
-const logStorageFailure = <A>(effect: Effect.Effect<A, PasteStorageError>) =>
-	Effect.tapError(effect, (error) => Effect.logError("Paste API request failed.", error));
 
 export const PasteIpRateLimitLive = Layer.effect(
 	PasteIpRateLimit,
@@ -40,16 +36,27 @@ export const PastesLive = HttpApiBuilder.group(
 		const storage = yield* PasteStorageService;
 		return handlers.handleAll({
 			create: ({ payload, request }) =>
-				logStorageFailure(storage.create(payload, new URL(request.originalUrl).origin)),
-			get: ({ params }) =>
-				logStorageFailure(
-					storage.getById(params.id).pipe(
-						Effect.map(toPasteReadResult),
-						Effect.catchTag("PasteNotFoundError", () => Effect.succeed(null)),
+				storage
+					.create(payload, new URL(request.originalUrl).origin)
+					.pipe(
+						Effect.tapError((error) =>
+							Effect.logError("Paste API request failed.", error),
+						),
 					),
+			get: ({ params }) =>
+				storage.getById(params.id).pipe(
+					Effect.map(toPasteReadResult),
+					Effect.catchTag("PasteNotFoundError", () => Effect.succeed(null)),
+					Effect.tapError((error) => Effect.logError("Paste API request failed.", error)),
 				),
 			unlock: ({ params, payload }) =>
-				logStorageFailure(storage.unlock({ ...params, ...payload })),
+				storage
+					.unlock({ ...params, ...payload })
+					.pipe(
+						Effect.tapError((error) =>
+							Effect.logError("Paste API request failed.", error),
+						),
+					),
 		});
 	}),
 );
