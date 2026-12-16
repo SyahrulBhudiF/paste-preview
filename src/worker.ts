@@ -1,7 +1,7 @@
 import type { Component } from "@effect/ui";
 import { HtmlServer } from "@effect/ui/html";
 import { Effect, Option, Schema } from "effect";
-import { handlePasteRequest } from "@/apis/paste";
+import { handlePasteRequest, PasteServicesLive } from "@/apis/paste";
 import { App } from "@/app";
 import { toPasteReadResult } from "@/infrastructure/paste/views";
 import { PasteStorageService } from "@/infrastructure/services";
@@ -22,23 +22,25 @@ const getPasteId = (pathname: string): string | undefined => {
 	}
 };
 
-const loadPage = (pathname: string): Effect.Effect<Page> => {
-	if (pathname === "/") return Effect.succeed({ _tag: "Editor" });
+const loadPage = Effect.fn("loadPage")(function* (
+	pathname: string,
+): Effect.fn.Return<Page, never, PasteStorageService> {
+	if (pathname === "/") return { _tag: "Editor" } as const;
 	const id = getPasteId(pathname);
-	if (!id) return Effect.succeed({ _tag: "NotFound" });
+	if (!id) return { _tag: "NotFound" } as const;
 
-	return Effect.gen(function* () {
-		const storage = yield* PasteStorageService;
-		const paste = yield* storage.getById(id);
-		return { _tag: "Shared", id, paste: toPasteReadResult(paste) } as const;
-	}).pipe(
-		Effect.provide(PasteStorageService.layer),
+	const storage = yield* PasteStorageService;
+	return yield* storage.getById(id).pipe(
+		Effect.map((paste) => ({ _tag: "Shared", id, paste: toPasteReadResult(paste) }) as const),
 		Effect.catchTags({
 			PasteNotFoundError: () => Effect.succeed({ _tag: "NotFound" } as const),
-			PasteStorageError: () => Effect.succeed({ _tag: "Error" } as const),
+			PasteStorageError: (error) =>
+				Effect.logError("Could not load the paste page.", error).pipe(
+					Effect.as({ _tag: "Error" } as const),
+				),
 		}),
 	);
-};
+});
 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
@@ -57,7 +59,9 @@ export default {
 			// Vite transforms the asset in dev and emits it with hashed URLs at build time.
 			const template = await env.ASSETS.fetch(new Request(new URL("/index.html", url)));
 			if (!template.ok) return new Response(null, { status: 500 });
-			const page = await Effect.runPromise(loadPage(url.pathname));
+			const page = await Effect.runPromise(
+				loadPage(url.pathname).pipe(Effect.provide(PasteServicesLive)),
+			);
 			const rendered = await Effect.runPromise(
 				HtmlServer.renderToHtml(App, { page }, { includeProps: true }),
 			);

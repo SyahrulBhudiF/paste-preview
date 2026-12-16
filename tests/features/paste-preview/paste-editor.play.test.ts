@@ -3,7 +3,7 @@ import { TestHost } from "@effect/ui/testing";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { it } from "vitest";
-import { PasteClient } from "@/features/paste-preview/paste-client";
+import { PasteClient, PasteClientError } from "@/features/paste-preview/paste-client";
 import { PasteEditor } from "@/features/paste-preview/paste-editor";
 
 it("preserves a failed draft, then shares it on a successful retry", () => {
@@ -15,7 +15,12 @@ it("preserves a failed draft, then shares it on a successful retry", () => {
 			Effect.suspend(() => {
 				if (!failedOnce || content !== draft) {
 					failedOnce = true;
-					return Effect.fail("Could not save paste.");
+					return Effect.fail(
+						new PasteClientError({
+							message: "Could not save paste.",
+							operation: "create",
+						}),
+					);
 				}
 				return Effect.succeed({
 					id: "paste-test",
@@ -23,7 +28,10 @@ it("preserves a failed draft, then shares it on a successful retry", () => {
 					expiresAt: "2099-01-01T00:00:00.000Z",
 				});
 			}),
-		unlock: () => Effect.fail("Unexpected unlock"),
+		unlock: () =>
+			Effect.fail(
+				new PasteClientError({ message: "Unexpected unlock", operation: "unlock" }),
+			),
 	});
 
 	return Effect.gen(function* () {

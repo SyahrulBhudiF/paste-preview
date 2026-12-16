@@ -64,15 +64,21 @@ export class SavePaste extends Command.Service<SavePaste>()("editor/SavePaste", 
 	success: PasteEditorMessage,
 }) {
 	static readonly layer = this.toLayer(
-		Effect.map(PasteClient, (client) => ({ draft, password }) => {
-			const input = toCreatePasteInput({ ...draft, password: Redacted.value(password) });
-			return client.create(input).pipe(
-				Effect.match({
-					onSuccess: ({ url }) =>
-						PasteEditorMessage.SucceededSavePaste({ saved: toSavedPaste(input, url) }),
-					onFailure: (message) => PasteEditorMessage.FailedSavePaste({ message }),
-				}),
-			);
+		Effect.gen(function* () {
+			const client = yield* PasteClient;
+			return ({ draft, password }) => {
+				const input = toCreatePasteInput({ ...draft, password: Redacted.value(password) });
+				return client.create(input).pipe(
+					Effect.match({
+						onSuccess: ({ url }) =>
+							PasteEditorMessage.SucceededSavePaste({
+								saved: toSavedPaste(input, url),
+							}),
+						onFailure: (error) =>
+							PasteEditorMessage.FailedSavePaste({ message: error.message }),
+					}),
+				);
+			};
 		}),
 	);
 }

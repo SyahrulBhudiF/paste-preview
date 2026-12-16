@@ -1,9 +1,15 @@
 import { env } from "cloudflare:workers";
-import { Effect } from "effect";
-import { PasteStorageService } from "@/infrastructure/services";
+import { Layer } from "effect";
+import { PasteRateLimit, PasteStorageService } from "@/infrastructure/services";
 import { makePasteRequestHandler } from "./paste-http";
 
-export const { handlePasteRequest } = makePasteRequestHandler(
-	Effect.provide(PasteStorageService, PasteStorageService.layer),
-	async (key) => (await env.RATE_LIMIT?.limit({ key }))?.success ?? true,
+const PasteRateLimitLive = PasteRateLimit.layer({
+	ip: env.RATE_LIMIT,
+	unlock: env.PASTE_UNLOCK_RATE_LIMIT,
+});
+
+export const PasteServicesLive = PasteStorageService.layer(env.PASTES).pipe(
+	Layer.provideMerge(PasteRateLimitLive),
 );
+
+export const { handlePasteRequest } = makePasteRequestHandler(PasteServicesLive);

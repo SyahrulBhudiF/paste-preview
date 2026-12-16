@@ -13,7 +13,7 @@ interface UnlockStoredPasteInput {
 
 export const unlockStoredPaste: (
 	input: UnlockStoredPasteInput,
-) => Effect.Effect<PasteUnlockResult, PasteStorageError> = Effect.fn("PasteStorageService.unlock")(
+) => Effect.Effect<PasteUnlockResult, PasteStorageError> = Effect.fn("unlockStoredPaste")(
 	function* ({ paste, input, rateLimit }) {
 		const verifier = paste?.passwordVerifier;
 		if (!paste || !verifier) return { status: "invalid" };

@@ -1,4 +1,3 @@
-import { env } from "cloudflare:workers";
 import { Context, DateTime, Effect, Layer, Schema } from "effect";
 import { nanoid } from "nanoid";
 import { PasteExpirySeconds } from "@/infrastructure/config/paste";
@@ -6,6 +5,7 @@ import { createPasswordVerifier } from "@/infrastructure/crypto/password";
 import { PasteNotFoundError, PasteStorageError } from "@/infrastructure/errors/paste";
 import { createPasteRecord, isExpired, toCreatedPaste } from "@/infrastructure/paste/records";
 import { unlockStoredPaste } from "@/infrastructure/services/paste-unlock";
+import { PasteRateLimit } from "@/infrastructure/services/paste-rate-limit";
 import {
 	DefaultPasteExpiry,
 	type CreatePasteInput,
@@ -19,108 +19,147 @@ import {
 } from "@/infrastructure/schemas/paste";
 
 export interface PasteStorageServiceContract {
-	create: (
+	readonly create: (
 		input: CreatePasteInput,
 		origin: string,
 	) => Effect.Effect<CreatedPaste, PasteStorageError>;
-	getById: (id: string) => Effect.Effect<StoredPaste, PasteNotFoundError | PasteStorageError>;
-	unlock: (input: UnlockPasteInput) => Effect.Effect<PasteUnlockResult, PasteStorageError>;
+	readonly getById: (
+		id: string,
+	) => Effect.Effect<StoredPaste, PasteNotFoundError | PasteStorageError>;
+	readonly unlock: (
+		input: UnlockPasteInput,
+	) => Effect.Effect<PasteUnlockResult, PasteStorageError>;
+}
+
+export interface KeyValueStoreBinding {
+	get(key: string): Promise<string | null>;
+	put(key: string, value: string, options: { expirationTtl: number }): Promise<void>;
+	delete(key: string): Promise<void>;
 }
 
 const pasteKey = (id: string) => `paste:${id}`;
 const DevPasteStore = new Map<string, string>();
 
-const create: PasteStorageServiceContract["create"] = (input, origin) =>
-	Effect.tryPromise({
-		try: async () => {
-			const now = DateTime.nowUnsafe();
-			const expiresIn = input.expiresIn ?? DefaultPasteExpiry;
-			const expirationTtl = PasteExpirySeconds[expiresIn];
-			const passwordVerifier = input.password
-				? await createPasswordVerifier(input.password)
-				: undefined;
-			const paste = createPasteRecord(input, {
-				id: nanoid(10),
-				now,
-				...(passwordVerifier && { passwordVerifier }),
-			});
-
-			if (env.PASTES) {
-				await env.PASTES.put(pasteKey(paste.id), JSON.stringify(paste), {
-					expirationTtl,
-				});
-			} else {
-				DevPasteStore.set(pasteKey(paste.id), JSON.stringify(paste));
-			}
-
-			return toCreatedPaste(paste, origin);
-		},
-		catch: () =>
-			new PasteStorageError({
-				message: "Could not save paste.",
-				operation: "create",
-			}),
-	});
-
-const getById: PasteStorageServiceContract["getById"] = (id) =>
-	Effect.tryPromise({
-		try: async () => {
-			const value = env.PASTES
-				? await env.PASTES.get(pasteKey(id))
-				: DevPasteStore.get(pasteKey(id));
-			if (!value) {
-				throw new PasteNotFoundError({
-					message: "Paste not found or expired.",
-					pasteId: id,
-				});
-			}
-
-			const parsed = Schema.decodeUnknownSync(StoredPasteSchema)(JSON.parse(value));
-			if (isExpired(parsed, DateTime.nowUnsafe())) {
-				DevPasteStore.delete(pasteKey(id));
-				throw new PasteNotFoundError({
-					message: "Paste not found or expired.",
-					pasteId: id,
-				});
-			}
-			return parsed;
-		},
-		catch: (cause) => {
-			if (cause instanceof PasteNotFoundError) return cause;
-			return new PasteStorageError({
-				message: "Could not read paste.",
-				operation: "getById",
-			});
-		},
-	});
-
-const unlock: PasteStorageServiceContract["unlock"] = Effect.fn("PasteStorageService.unlock")(
-	function* (input) {
-		const paste = yield* getById(input.id).pipe(
-			Effect.catchTag("PasteNotFoundError", () => Effect.succeed(null)),
-		);
-
-		const binding = env.PASTE_UNLOCK_RATE_LIMIT;
-		const rateLimit = binding
-			? Effect.tryPromise({
-					try: () => binding.limit({ key: `paste:${input.id}` }),
-					catch: () =>
-						new PasteStorageError({
-							message: "Could not check paste unlock limit.",
-							operation: "unlock",
-						}),
-				}).pipe(Effect.map(({ success }) => success))
-			: Effect.succeed(true);
-
-		return yield* unlockStoredPaste({ paste, input, rateLimit });
-	},
-);
-
 export class PasteStorageService extends Context.Service<
 	PasteStorageService,
 	PasteStorageServiceContract
->()("PasteStorageService", {
-	make: Effect.succeed({ create, getById, unlock }),
-}) {
-	static readonly layer = Layer.effect(this, this.make);
+>()("paste-preview/infrastructure/services/PasteStorageService") {
+	static readonly layer = (
+		store?: KeyValueStoreBinding,
+	): Layer.Layer<PasteStorageService, never, PasteRateLimit> =>
+		Layer.effect(
+			PasteStorageService,
+			Effect.gen(function* () {
+				const rateLimit = yield* PasteRateLimit;
+
+				const readStoredValue = Effect.fn("PasteStorageService.readStoredValue")(function* (
+					key: string,
+				) {
+					return yield* Effect.tryPromise({
+						try: () =>
+							store
+								? store.get(key)
+								: Promise.resolve(DevPasteStore.get(key) ?? null),
+						catch: () =>
+							new PasteStorageError({
+								message: "Could not read paste.",
+								operation: "getById",
+							}),
+					});
+				});
+
+				const writeStoredValue = Effect.fn("PasteStorageService.writeStoredValue")(
+					function* (key: string, value: string, expirationTtl: number) {
+						yield* Effect.tryPromise({
+							try: () => {
+								if (store) return store.put(key, value, { expirationTtl });
+								DevPasteStore.set(key, value);
+								return Promise.resolve();
+							},
+							catch: () =>
+								new PasteStorageError({
+									message: "Could not save paste.",
+									operation: "create",
+								}),
+						});
+					},
+				);
+
+				const create = Effect.fn("PasteStorageService.create")(function* (
+					input: CreatePasteInput,
+					origin: string,
+				) {
+					const now = yield* DateTime.now;
+					const expiresIn = input.expiresIn ?? DefaultPasteExpiry;
+					const expirationTtl = PasteExpirySeconds[expiresIn];
+					const password = input.password;
+					const passwordVerifier = password
+						? yield* Effect.tryPromise({
+								try: () => createPasswordVerifier(password),
+								catch: () =>
+									new PasteStorageError({
+										message: "Could not protect the paste with a password.",
+										operation: "hash-password",
+									}),
+							})
+						: undefined;
+					const paste = createPasteRecord(input, {
+						id: nanoid(10),
+						now,
+						...(passwordVerifier && { passwordVerifier }),
+					});
+
+					yield* writeStoredValue(
+						pasteKey(paste.id),
+						JSON.stringify(paste),
+						expirationTtl,
+					);
+					return toCreatedPaste(paste, origin);
+				});
+
+				const getById = Effect.fn("PasteStorageService.getById")(function* (id: string) {
+					const key = pasteKey(id);
+					const value = yield* readStoredValue(key);
+					if (value === null) {
+						return yield* new PasteNotFoundError({
+							message: "Paste not found or expired.",
+							pasteId: id,
+						});
+					}
+
+					const parsed = yield* Effect.try({
+						try: () => Schema.decodeUnknownSync(StoredPasteSchema)(JSON.parse(value)),
+						catch: () =>
+							new PasteStorageError({
+								message: "Could not decode the stored paste.",
+								operation: "getById",
+							}),
+					});
+					const now = yield* DateTime.now;
+					if (isExpired(parsed, now)) {
+						if (!store) DevPasteStore.delete(key);
+						return yield* new PasteNotFoundError({
+							message: "Paste not found or expired.",
+							pasteId: id,
+						});
+					}
+					return parsed;
+				});
+
+				const unlock = Effect.fn("PasteStorageService.unlock")(function* (
+					input: UnlockPasteInput,
+				) {
+					const paste = yield* getById(input.id).pipe(
+						Effect.catchTag("PasteNotFoundError", () => Effect.succeed(null)),
+					);
+					return yield* unlockStoredPaste({
+						paste,
+						input,
+						rateLimit: rateLimit.checkUnlock(input.id),
+					});
+				});
+
+				return PasteStorageService.of({ create, getById, unlock });
+			}),
+		);
 }

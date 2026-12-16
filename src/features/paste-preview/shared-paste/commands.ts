@@ -9,28 +9,27 @@ export class UnlockPaste extends Command.Service<UnlockPaste>()("shared-paste/Un
 	success: SharedPasteMessage,
 }) {
 	static readonly layer = this.toLayer(
-		Effect.map(
-			PasteClient,
-			(client) =>
-				({ id, password }) =>
-					client.unlock({ id, password: Redacted.value(password) }).pipe(
-						Effect.match({
-							onSuccess: (result) =>
-								result.status === "unlocked"
-									? SharedPasteMessage.SucceededUnlockPaste({
-											paste: Redacted.make(result.paste),
-										})
-									: SharedPasteMessage.FailedUnlockPaste({
-											message:
-												result.status === "invalid"
-													? "Paste not found or password incorrect."
-													: "Too many attempts. Please try again shortly.",
-										}),
-							onFailure: (message) =>
-								SharedPasteMessage.FailedUnlockPaste({ message }),
-						}),
-					),
-		),
+		Effect.gen(function* () {
+			const client = yield* PasteClient;
+			return ({ id, password }) =>
+				client.unlock({ id, password: Redacted.value(password) }).pipe(
+					Effect.match({
+						onSuccess: (result) =>
+							result.status === "unlocked"
+								? SharedPasteMessage.SucceededUnlockPaste({
+										paste: Redacted.make(result.paste),
+									})
+								: SharedPasteMessage.FailedUnlockPaste({
+										message:
+											result.status === "invalid"
+												? "Paste not found or password incorrect."
+												: "Too many attempts. Please try again shortly.",
+									}),
+						onFailure: (error) =>
+							SharedPasteMessage.FailedUnlockPaste({ message: error.message }),
+					}),
+				);
+		}),
 	);
 }
 

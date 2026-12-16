@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -7,7 +7,14 @@ import { makePasteRequestHandler } from "@/apis/paste-http";
 import { PasteNotFoundError, PasteStorageError } from "@/infrastructure/errors/paste";
 import { toCreatedPaste } from "@/infrastructure/paste/records";
 import type { StoredPaste } from "@/infrastructure/schemas/paste";
-import type { PasteStorageServiceContract } from "@/infrastructure/services/paste-storage";
+import {
+	PasteRateLimit,
+	type PasteRateLimitContract,
+} from "@/infrastructure/services/paste-rate-limit";
+import {
+	PasteStorageService,
+	type PasteStorageServiceContract,
+} from "@/infrastructure/services/paste-storage";
 
 const origin = "https://paste.example.test:8443";
 const path = "/api/pastes";
@@ -41,13 +48,17 @@ const setup = () => {
 			Effect.succeed({ status: "invalid" }),
 		),
 	};
-	const checkIpLimit = vi.fn<(key: string) => Promise<boolean>>(async () => true);
-	const { handlePasteRequest, dispose } = makePasteRequestHandler(
-		Effect.succeed(storage),
-		checkIpLimit,
+	const rateLimit = {
+		checkIp: vi.fn<PasteRateLimitContract["checkIp"]>(() => Effect.succeed(true)),
+		checkUnlock: vi.fn<PasteRateLimitContract["checkUnlock"]>(() => Effect.succeed(true)),
+	};
+	const dependencies = Layer.mergeAll(
+		Layer.succeed(PasteStorageService, PasteStorageService.of(storage)),
+		Layer.succeed(PasteRateLimit, PasteRateLimit.of(rateLimit)),
 	);
+	const { handlePasteRequest, dispose } = makePasteRequestHandler(dependencies);
 	onTestFinished(dispose);
-	return { handlePasteRequest, storage, checkIpLimit };
+	return { handlePasteRequest, storage, rateLimit };
 };
 
 describe("paste HTTP API", () => {
@@ -80,7 +91,7 @@ describe("paste HTTP API", () => {
 	});
 
 	it("returns only the locked view, and preserves a missing paste as JSON null", async () => {
-		const { handlePasteRequest, storage, checkIpLimit } = setup();
+		const { handlePasteRequest, storage, rateLimit } = setup();
 		storage.getById
 			.mockReturnValueOnce(
 				Effect.succeed({
@@ -99,12 +110,14 @@ describe("paste HTTP API", () => {
 		const missing = await handlePasteRequest(request);
 		expect(missing.status).toBe(200);
 		expect(await missing.json()).toBeNull();
-		expect(checkIpLimit).not.toHaveBeenCalled();
+		expect(rateLimit.checkIp).not.toHaveBeenCalled();
 	});
 
 	it("keeps IP limit failures separate from per-paste unlock results", async () => {
-		const { handlePasteRequest, storage, checkIpLimit } = setup();
-		checkIpLimit.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+		const { handlePasteRequest, storage, rateLimit } = setup();
+		rateLimit.checkIp
+			.mockReturnValueOnce(Effect.succeed(false))
+			.mockReturnValueOnce(Effect.succeed(false));
 		storage.unlock.mockReturnValueOnce(Effect.succeed({ status: "rate-limited" }));
 		storage.unlock.mockReturnValueOnce(Effect.succeed({ status: "unlocked", paste }));
 		const blockedCreate = await handlePasteRequest(
@@ -133,11 +146,11 @@ describe("paste HTTP API", () => {
 		expect(await unlocked.json()).toEqual({ status: "unlocked", paste });
 		expect(unlocked.headers.get("cache-control")).toBe("no-store");
 		expect(storage.unlock).toHaveBeenLastCalledWith({ ...credentials, id: paste.id });
-		expect(checkIpLimit.mock.calls).toEqual([
-			["create:192.0.2.1"],
-			["unlock:192.0.2.2"],
-			["unlock:unknown"],
-			["unlock:unknown"],
+		expect(rateLimit.checkIp.mock.calls).toEqual([
+			["create", "192.0.2.1"],
+			["unlock", "192.0.2.2"],
+			["unlock", "unknown"],
+			["unlock", "unknown"],
 		]);
 	});
 

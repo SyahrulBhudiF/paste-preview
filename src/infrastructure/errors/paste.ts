@@ -8,10 +8,21 @@ export class PasteNotFoundError extends Schema.TaggedError<PasteNotFoundError>()
 	},
 ) {}
 
+export const PasteStorageOperationSchema = Schema.Literals([
+	"create",
+	"getById",
+	"unlock",
+	"hash-password",
+	"verify-password",
+	"ip-rate-limit",
+	"unlock-rate-limit",
+]);
+export type PasteStorageOperation = typeof PasteStorageOperationSchema.Type;
+
 export class PasteStorageError extends Schema.TaggedError<PasteStorageError>()(
 	"PasteStorageError",
 	{
 		message: Schema.String,
-		operation: Schema.String,
+		operation: PasteStorageOperationSchema,
 	},
 ) {}

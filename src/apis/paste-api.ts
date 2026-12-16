@@ -27,7 +27,7 @@ export class PasteIpRateLimitError extends Schema.TaggedError<PasteIpRateLimitEr
 const StorageFailure = PasteStorageError.pipe(HttpApiSchema.status(500));
 
 export class PasteIpRateLimit extends HttpApiMiddleware.Service<PasteIpRateLimit>()(
-	"PasteIpRateLimit",
+	"paste-preview/apis/PasteIpRateLimit",
 	{ error: [PasteIpRateLimitError, StorageFailure] },
 ) {}
 

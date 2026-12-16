@@ -3,7 +3,7 @@ import { HtmlLocator, HtmlPlay } from "@effect/ui/html/testing";
 import { Locator, TestHost } from "@effect/ui/testing";
 import { Effect, Layer } from "effect";
 import { expect, it } from "vitest";
-import { PasteClient } from "@/features/paste-preview/paste-client";
+import { PasteClient, PasteClientError } from "@/features/paste-preview/paste-client";
 import { SharedPaste } from "@/features/paste-preview/paste-id";
 import type { PublicPaste } from "@/infrastructure/schemas/paste";
 
@@ -22,7 +22,10 @@ const props = {
 } as const;
 const correctPassword = "correct-password";
 const pasteClient = Layer.succeed(PasteClient, {
-	create: () => Effect.fail("Unexpected create request"),
+	create: () =>
+		Effect.fail(
+			new PasteClientError({ message: "Unexpected create request", operation: "create" }),
+		),
 	unlock: ({ id, password }) =>
 		Effect.succeed(
 			id === unlocked.id && password === correctPassword
