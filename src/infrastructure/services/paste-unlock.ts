@@ -23,7 +23,7 @@ export const unlockStoredPaste: (
 			catch: () =>
 				new PasteStorageError({
 					message: "Could not verify paste password.",
-					operation: "unlock",
+					operation: "verify-password",
 				}),
 		});
 		if (passwordMatches) return { status: "unlocked", paste: toPublicPaste(paste) };
