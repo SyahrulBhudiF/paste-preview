@@ -1,4 +1,4 @@
-import { UiSchema } from "@effect/ui";
+import { UiSchema } from "effect/ui";
 import { Redacted, Schema } from "effect";
 import { DefaultPasteExpiry, PasteExpirySchema, PasteLanguageSchema } from "@/libs/schemas/paste";
 

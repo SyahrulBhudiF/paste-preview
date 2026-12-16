@@ -1,4 +1,4 @@
-import { Command } from "@effect/ui";
+import { Command } from "effect/ui";
 import { Effect, Schema } from "effect";
 
 export const CopyText = Command.make(

@@ -1,5 +1,5 @@
-import { Component } from "@effect/ui";
-import { Html } from "@effect/ui/html";
+import { Component } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { Schema } from "effect";
 import { buttonRecipe } from "@/components/ui/button.styles";
 import { PasteEditor } from "@/features/paste-preview/paste-editor";

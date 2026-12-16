@@ -7,7 +7,7 @@
 		"dist/**",
 		".alchemy/**",
 		".agents/**",
-		".wrangler/**",
+		".cloudflare/**",
 		"styled-system/**"
 	]
 }

@@ -1,5 +1,5 @@
-import { UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { Schema } from "effect";
 import { limitPreviewContent } from "@/features/paste-preview/preview-limit";
 import { preview } from "@/features/paste-preview/styles/preview";

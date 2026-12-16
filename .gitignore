@@ -4,7 +4,7 @@
 /dist
 
 # cloudflare
-.wrangler
+.cloudflare
 .dev.vars
 
 # alchemy state

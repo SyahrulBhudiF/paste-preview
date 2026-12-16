@@ -1,4 +1,4 @@
-import { Component } from "@effect/ui";
+import { Component } from "effect/ui";
 import { UnlockPaste } from "./shared-paste/commands";
 import { SharedPasteDefinition } from "./shared-paste/schema";
 import { initSharedPaste, updateSharedPaste } from "./shared-paste/update";

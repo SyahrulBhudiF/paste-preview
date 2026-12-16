@@ -26,9 +26,10 @@
 		"tests",
 		"vite.config.ts",
 		"vitest.config.ts",
+		"cloudflare.config.ts",
+		".cloudflare/types/index.d.ts",
 		"panda.config.ts",
-		"alchemy/alchemy.run.ts",
-		"worker-configuration.d.ts"
+		"alchemy/alchemy.run.ts"
 	],
 	"references": []
 }

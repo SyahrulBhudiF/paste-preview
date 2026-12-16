@@ -1,4 +1,4 @@
-import { Command } from "@effect/ui";
+import { Command } from "effect/ui";
 import { Redacted } from "effect";
 import { getDownloadName } from "@/libs/download";
 import { normalizeLanguage } from "@/libs/language";

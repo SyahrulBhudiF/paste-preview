@@ -1,5 +1,5 @@
-import { Mount, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
+import { Mount, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import DOMPurify from "dompurify";
 import { Schema, Stream } from "effect";
 import { htmlPreview } from "@/features/paste-preview/styles/html";

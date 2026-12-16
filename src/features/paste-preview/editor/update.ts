@@ -1,4 +1,4 @@
-import { Command, type Component, Mount } from "@effect/ui";
+import { Command, type Component, Mount } from "effect/ui";
 import { Effect, Match, Redacted, Schema } from "effect";
 import { normalizeLanguage } from "@/libs/language";
 import {

@@ -1,6 +1,6 @@
-import { Component, Mount, UiSchema } from "@effect/ui";
-import type { View } from "@effect/ui";
-import { Html } from "@effect/ui/html";
+import { Component, Mount, UiSchema } from "effect/ui";
+import type { View } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { renderTokens } from "@tanstack/highlight/core";
 import type {
 	HighlightDecoration,

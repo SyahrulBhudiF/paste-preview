@@ -1,5 +1,5 @@
-import { Component } from "@effect/ui";
-import { Html } from "@effect/ui/html";
+import { Component } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { initPasteEditor, PasteEditorMessage, PasteEditorModel } from "./editor/schema";
 import { SavePaste, updatePasteEditor } from "./editor/update";
 import { PasteEditorView } from "./editor/view";

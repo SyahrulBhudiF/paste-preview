@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html";
+import type { Html } from "effect/ui/html";
 import { css } from "@styled/css";
 import type { PublicPaste } from "@/infrastructure/schemas/paste";
 import { isHtmlLanguage, isMarkdownLanguage } from "@/libs/language";

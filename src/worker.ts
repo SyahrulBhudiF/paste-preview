@@ -1,5 +1,5 @@
-import type { Component } from "@effect/ui";
-import { HtmlServer } from "@effect/ui/html";
+import type { Component } from "effect/ui";
+import { HtmlServer } from "effect/ui/html";
 import { Effect, Option, Schema } from "effect";
 import { handlePasteRequest, PasteServicesLive } from "@/apis/paste";
 import { App } from "@/app";

@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
-import { makeCombobox } from "@effect/ui-kit";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { makeCombobox } from "effect/ui/kit";
 import { Option, Schema } from "effect";
 import { css } from "@styled/css";
 import { PasteLanguages } from "@/libs/language";

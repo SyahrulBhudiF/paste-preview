@@ -1,4 +1,4 @@
-import { Command } from "@effect/ui";
+import { Command } from "effect/ui";
 import { Effect, Redacted, Schema } from "effect";
 import { downloadText } from "@/libs/download";
 import { PasteClient } from "../paste-client";

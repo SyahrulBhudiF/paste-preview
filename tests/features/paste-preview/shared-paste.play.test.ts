@@ -1,6 +1,6 @@
-import { HtmlServer } from "@effect/ui/html";
-import { HtmlLocator, HtmlPlay } from "@effect/ui/html/testing";
-import { Locator, TestHost } from "@effect/ui/testing";
+import { HtmlServer } from "effect/ui/html";
+import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
+import { Locator, TestHost } from "effect/ui/testing";
 import { Effect, Layer } from "effect";
 import { expect, it } from "vitest";
 import { PasteClient, PasteClientError } from "@/features/paste-preview/paste-client";

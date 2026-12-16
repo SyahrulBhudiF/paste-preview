@@ -1,5 +1,5 @@
-import { UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { Redacted, Schema } from "effect";
 import { PasteReadResultSchema, PublicPasteSchema } from "@/infrastructure/schemas/paste";
 

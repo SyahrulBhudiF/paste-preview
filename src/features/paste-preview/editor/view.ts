@@ -1,5 +1,5 @@
-import { Mount } from "@effect/ui";
-import type { Html } from "@effect/ui/html";
+import { Mount } from "effect/ui";
+import type { Html } from "effect/ui/html";
 import { css } from "@styled/css";
 import { buttonRecipe } from "@/components/ui/button.styles";
 import { PasteExpiryOptions } from "@/libs/schemas/paste";

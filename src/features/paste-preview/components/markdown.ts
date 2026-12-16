@@ -1,6 +1,6 @@
-import { Command, UiSchema } from "@effect/ui";
-import type { View } from "@effect/ui";
-import { Html, Markdown } from "@effect/ui/html";
+import { Command, UiSchema } from "effect/ui";
+import type { View } from "effect/ui";
+import { Html, Markdown } from "effect/ui/html";
 import { parseCodeDiffNotation } from "@tanstack/highlight/markdown";
 import type { BlockNode, InlineNode, TableCellNode } from "@tanstack/markdown";
 import { parseMarkdown } from "@tanstack/markdown/parser";

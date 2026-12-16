@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html";
+import type { Html } from "effect/ui/html";
 import { css } from "@styled/css";
 import { MaxPasteContentLength, type PasteLanguage } from "@/libs/schemas/paste";
 import { PasteEditorMessage, type PasteEditorModel } from "../editor/schema";

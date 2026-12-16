@@ -1,5 +1,5 @@
-import type { Html } from "@effect/ui/html";
-import { Dialog } from "@effect/ui-kit";
+import type { Html } from "effect/ui/html";
+import { Dialog } from "effect/ui/kit";
 import { Redacted } from "effect";
 import { buttonRecipe } from "@/components/ui/button.styles";
 import { dialogRecipe } from "@/components/ui/dialog.styles";
