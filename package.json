@@ -10,8 +10,8 @@
 		"destroy": "vp exec alchemy destroy alchemy/alchemy.run.ts",
 		"infra:dev": "vp exec alchemy dev alchemy/alchemy.run.ts",
 		"cf-typegen": "vp exec wrangler types",
-		"lint": "node tools/oxlint/lint.mjs",
-		"lint:fix": "node tools/oxlint/lint.mjs --fix",
+		"lint": "vp exec oxlint -c .oxlintrc.json .",
+		"lint:fix": "vp exec oxlint -c .oxlintrc.json . --fix",
 		"format": "vp exec oxfmt -c .oxfmtrc.json . --write",
 		"format:check": "vp exec oxfmt -c .oxfmtrc.json . --check",
 		"check": "vp run format:check && vp run lint",
@@ -20,7 +20,6 @@
 		"postinstall": "panda codegen",
 		"test": "vitest --config vitest.config.ts",
 		"test:run": "vitest run --config vitest.config.ts",
-		"test:rules": "vitest run --config vitest.rules.config.ts",
 		"prepare": "husky"
 	},
 	"dependencies": {
@@ -43,7 +42,6 @@
 	},
 	"devDependencies": {
 		"@effect/vitest": "4.1.6",
-		"@oxlint/plugins": "1.89.0",
 		"@pandacss/dev": "^2.5.0",
 		"@pandacss/preset-base": "2.5.0",
 		"@pandacss/preset-panda": "2.5.0",

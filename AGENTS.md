@@ -15,7 +15,6 @@ Paste Preview uses Effect UI and Effect v4 HttpApi on Cloudflare Workers. Read [
 - `vp run check` — format and lint; `vp run lint:fix` — auto-fix lint.
 - `vp run test:run` — Vitest; add a path to run one test file. Tests mirror `src/` under `tests/`.
 - `vp run typecheck` — native TypeScript 7 typecheck. The installed `tsc` is the Go compiler; stable TypeScript 7 does not ship a separate `tsgo` binary.
-- `vp run test:rules` — anti-slop rule tests (needs about 6 GiB of virtual memory; CI only). If oxlint's JS plugin host crashes, lint reports a fallback to built-in rules instead.
 - `vp run codegen` — regenerate the gitignored Panda runtime after editing `panda.config.ts`.
 - Husky pre-commit runs the check, native typecheck, and application tests.
 
