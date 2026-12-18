@@ -43,7 +43,7 @@
 		"@pandacss/preset-base": "2.6.0",
 		"@pandacss/preset-panda": "2.6.0",
 		"@types/node": "^26.6.11",
-		"cf": "1.0.0",
+		"cf": "1.1.0",
 		"husky": "latest",
 		"oxfmt": "latest",
 		"oxlint": "latest",
