@@ -47,7 +47,7 @@
 		"husky": "latest",
 		"oxfmt": "latest",
 		"oxlint": "latest",
-		"vite-plus": "^1.10.0",
+		"vite-plus": "^1.12.0",
 		"vitest": "5.1.2"
 	},
 	"packageManager": "pnpm@11.9.0"
